@@ -1,0 +1,1720 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小骏同学 - 个人记账本</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0c0f0a;
+    --surface: #151a12;
+    --surface-alt: #1c2217;
+    --accent: #c8a84e;
+    --accent-dim: #a08a3e;
+    --accent-glow: rgba(200,168,78,0.12);
+    --income: #5ab88f;
+    --expense: #d96b5a;
+    --text-primary: #e8e4da;
+    --text-secondary: #9a9589;
+    --text-muted: #5e5a52;
+    --border: #2a2f24;
+    --radius: 14px;
+    --radius-sm: 8px;
+    --shadow: 0 8px 32px rgba(0,0,0,0.4);
+    --font-display: 'Noto Serif SC', serif;
+    --font-mono: 'DM Mono', monospace;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: var(--font-display);
+    background: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse at 15% 20%, rgba(200,168,78,0.04) 0%, transparent 50%),
+      radial-gradient(ellipse at 85% 80%, rgba(90,184,143,0.03) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ===== LOGIN PAGE ===== */
+  .login-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    position: relative;
+    z-index: 1;
+    padding: 20px;
+  }
+
+  .login-card {
+    width: 100%;
+    max-width: 400px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 48px 40px;
+    box-shadow: var(--shadow);
+    opacity: 0;
+    animation: fadeUp 0.7s ease forwards;
+  }
+
+  .login-logo {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .login-logo .icon {
+    width: 64px;
+    height: 64px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+    border-radius: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 20px rgba(200,168,78,0.25);
+    color: var(--bg);
+    letter-spacing: 0;
+  }
+
+  .login-logo h1 {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    color: var(--text-primary);
+  }
+
+  .login-logo p {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 6px;
+    font-family: var(--font-mono);
+  }
+
+  .form-group {
+    margin-bottom: 20px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    font-family: var(--font-mono);
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .form-group input {
+    width: 100%;
+    padding: 14px 16px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .form-group input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+
+  .form-group input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+    border: none;
+    border-radius: var(--radius-sm);
+    color: var(--bg);
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 8px;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 24px rgba(200,168,78,0.3);
+    letter-spacing: 4px;
+  }
+
+  .login-footer {
+    text-align: center;
+    margin-top: 24px;
+  }
+
+  .login-footer a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 13px;
+    font-family: var(--font-mono);
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+
+  .login-footer a:hover { color: var(--text-primary); }
+
+  .login-error {
+    color: var(--expense);
+    font-size: 12px;
+    font-family: var(--font-mono);
+    text-align: center;
+    margin-top: 12px;
+    min-height: 18px;
+  }
+
+  /* ===== MAIN APP ===== */
+  .app-wrapper {
+    display: none;
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    position: fixed;
+    left: 0; top: 0; bottom: 0;
+    width: 240px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 32px 0;
+    display: flex;
+    flex-direction: column;
+    z-index: 10;
+  }
+
+  .sidebar-brand {
+    padding: 0 28px;
+    margin-bottom: 40px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .sidebar-brand .icon-sm {
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+    color: var(--bg);
+  }
+
+  .sidebar-brand h2 {
+    font-size: 17px;
+    letter-spacing: 2px;
+  }
+
+  .nav-list {
+    list-style: none;
+    flex: 1;
+  }
+
+  .nav-item {
+    padding: 12px 28px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 14px;
+    color: var(--text-secondary);
+    transition: all 0.2s ease;
+    border-left: 3px solid transparent;
+    font-family: var(--font-display);
+  }
+
+  .nav-item:hover {
+    color: var(--text-primary);
+    background: var(--accent-glow);
+  }
+
+  .nav-item.active {
+    color: var(--accent);
+    border-left-color: var(--accent);
+    background: var(--accent-glow);
+  }
+
+  .nav-item .nav-icon {
+    width: 20px;
+    text-align: center;
+    font-size: 16px;
+  }
+
+  .sidebar-user {
+    padding: 20px 28px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .user-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--surface-alt);
+    border: 2px solid var(--accent-dim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-family: var(--font-mono);
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .user-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .user-info .name {
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .user-info .role {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+  }
+
+  .btn-logout {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 16px;
+    transition: color 0.2s;
+    padding: 4px;
+  }
+
+  .btn-logout:hover { color: var(--expense); }
+
+  /* Main Content */
+  .main-content {
+    margin-left: 240px;
+    padding: 36px 40px;
+    min-height: 100vh;
+  }
+
+  .page-header {
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 0.5s ease forwards;
+  }
+
+  .page-header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+  }
+
+  .page-header p {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+  }
+
+  /* Stats Cards */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 0.5s ease 0.1s forwards;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+
+  .stat-card.balance::after { background: linear-gradient(90deg, var(--accent), transparent); }
+  .stat-card.income-card::after { background: linear-gradient(90deg, var(--income), transparent); }
+  .stat-card.expense-card::after { background: linear-gradient(90deg, var(--expense), transparent); }
+
+  .stat-card .label {
+    font-size: 12px;
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+  }
+
+  .stat-card .value {
+    font-size: 26px;
+    font-weight: 700;
+    font-family: var(--font-mono);
+  }
+
+  .stat-card.balance .value { color: var(--accent); }
+  .stat-card.income-card .value { color: var(--income); }
+  .stat-card.expense-card .value { color: var(--expense); }
+
+  /* Section */
+  .section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeUp 0.5s ease 0.2s forwards;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+
+  .section-header h2 {
+    font-size: 18px;
+    letter-spacing: 1px;
+  }
+
+  /* Add Record Form */
+  .add-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr auto;
+    gap: 12px;
+    align-items: end;
+  }
+
+  .form-field label {
+    display: block;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+
+  .form-field input,
+  .form-field select {
+    width: 100%;
+    padding: 11px 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.3s;
+    -webkit-appearance: none;
+  }
+
+  .form-field select {
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 5l3 3 3-3' fill='none' stroke='%239a9589' stroke-width='1.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+  }
+
+  .form-field input:focus,
+  .form-field select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+
+  .btn-add {
+    padding: 11px 24px;
+    background: var(--accent);
+    border: none;
+    border-radius: var(--radius-sm);
+    color: var(--bg);
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    letter-spacing: 1px;
+  }
+
+  .btn-add:hover {
+    background: var(--text-primary);
+    transform: translateY(-1px);
+  }
+
+  /* Type Tags */
+  .type-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .type-tag {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-family: var(--font-mono);
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text-secondary);
+    transition: all 0.2s;
+  }
+
+  .type-tag:hover,
+  .type-tag.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-glow);
+  }
+
+  /* Records Table */
+  .records-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .records-table thead th {
+    text-align: left;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 0 12px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .records-table tbody tr {
+    transition: background 0.2s;
+  }
+
+  .records-table tbody tr:hover {
+    background: var(--accent-glow);
+  }
+
+  .records-table td {
+    padding: 14px 12px;
+    font-size: 14px;
+    border-bottom: 1px solid rgba(42,47,36,0.5);
+    vertical-align: middle;
+  }
+
+  .records-table .col-date {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-secondary);
+    width: 120px;
+  }
+
+  .records-table .col-category {
+    width: 130px;
+  }
+
+  .cat-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    letter-spacing: 0.5px;
+  }
+
+  .cat-badge.type-income {
+    background: rgba(90,184,143,0.12);
+    color: var(--income);
+  }
+
+  .cat-badge.type-expense {
+    background: rgba(217,107,90,0.12);
+    color: var(--expense);
+  }
+
+  .records-table .col-amount {
+    width: 120px;
+    text-align: right;
+    font-family: var(--font-mono);
+    font-weight: 500;
+  }
+
+  .amount-income { color: var(--income); }
+  .amount-expense { color: var(--expense); }
+
+  .records-table .col-desc {
+    color: var(--text-secondary);
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .records-table .col-action {
+    width: 50px;
+    text-align: center;
+  }
+
+  .btn-delete {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 16px;
+    transition: color 0.2s;
+    padding: 4px 8px;
+    border-radius: 4px;
+  }
+
+  .btn-delete:hover {
+    color: var(--expense);
+    background: rgba(217,107,90,0.1);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 0;
+    color: var(--text-muted);
+  }
+
+  .empty-state .empty-icon {
+    font-size: 40px;
+    margin-bottom: 12px;
+    opacity: 0.5;
+  }
+
+  .empty-state p {
+    font-family: var(--font-mono);
+    font-size: 13px;
+  }
+
+  /* Category Management */
+  .cat-manage-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  .cat-manage-col h3 {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .cat-manage-col h3 .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .cat-manage-col h3 .dot-green { background: var(--income); }
+  .cat-manage-col h3 .dot-red { background: var(--expense); }
+
+  .cat-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .cat-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    transition: border-color 0.2s;
+  }
+
+  .cat-item:hover { border-color: var(--accent-dim); }
+
+  .cat-item .cat-name {
+    font-size: 14px;
+  }
+
+  .cat-item .cat-count {
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+  }
+
+  .btn-remove-cat {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 14px;
+    transition: color 0.2s;
+    padding: 2px 6px;
+  }
+
+  .btn-remove-cat:hover { color: var(--expense); }
+
+  .add-cat-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .add-cat-row input {
+    flex: 1;
+    padding: 10px 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.3s;
+  }
+
+  .add-cat-row input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+
+  .btn-sm {
+    padding: 10px 18px;
+    background: var(--accent);
+    border: none;
+    border-radius: var(--radius-sm);
+    color: var(--bg);
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s;
+    white-space: nowrap;
+  }
+
+  .btn-sm:hover { background: var(--text-primary); }
+
+  /* Stats Page */
+  .chart-area {
+    margin-top: 20px;
+  }
+
+  .chart-bar-group {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .chart-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .chart-bar-label {
+    width: 80px;
+    font-size: 13px;
+    text-align: right;
+    flex-shrink: 0;
+    color: var(--text-secondary);
+  }
+
+  .chart-bar-track {
+    flex: 1;
+    height: 28px;
+    background: var(--bg);
+    border-radius: 6px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .chart-bar-fill {
+    height: 100%;
+    border-radius: 6px;
+    transition: width 0.8s ease;
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+  }
+
+  .chart-bar-fill.income-fill {
+    background: linear-gradient(90deg, var(--income), rgba(90,184,143,0.6));
+  }
+
+  .chart-bar-fill.expense-fill {
+    background: linear-gradient(90deg, var(--expense), rgba(217,107,90,0.6));
+  }
+
+  .chart-bar-amount {
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: var(--bg);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .summary-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+
+  .summary-card .s-label {
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+
+  .summary-card .s-value {
+    font-size: 22px;
+    font-weight: 700;
+    font-family: var(--font-mono);
+  }
+
+  /* Page visibility */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+  /* Responsive */
+  @media (max-width: 1024px) {
+    .sidebar { width: 200px; }
+    .main-content { margin-left: 200px; padding: 24px; }
+    .add-form { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (max-width: 768px) {
+    .sidebar {
+      width: 100%;
+      height: auto;
+      position: relative;
+      flex-direction: row;
+      padding: 12px 16px;
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .sidebar-brand { margin-bottom: 0; padding: 0; }
+    .nav-list { display: flex; gap: 4px; flex: 1; order: 3; width: 100%; margin-top: 8px; }
+    .nav-item { padding: 8px 12px; font-size: 12px; border-left: none; border-bottom: 2px solid transparent; }
+    .nav-item.active { border-bottom-color: var(--accent); border-left-color: transparent; }
+    .sidebar-user { border-top: none; padding: 0; margin-left: auto; }
+    .main-content { margin-left: 0; }
+    .stats-row { grid-template-columns: 1fr; }
+    .add-form { grid-template-columns: 1fr; }
+    .cat-manage-grid { grid-template-columns: 1fr; }
+    .summary-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    padding: 14px 24px;
+    background: var(--surface);
+    border: 1px solid var(--accent-dim);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-family: var(--font-mono);
+    color: var(--accent);
+    box-shadow: var(--shadow);
+    z-index: 999;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: all 0.3s ease;
+    pointer-events: none;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Modal */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-overlay.show {
+    display: flex;
+  }
+
+  .modal-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+    width: 90%;
+    max-width: 360px;
+    text-align: center;
+    animation: fadeUp 0.3s ease;
+  }
+
+  .modal-box p {
+    margin-bottom: 24px;
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+  }
+
+  .modal-actions button {
+    padding: 10px 24px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    font-family: var(--font-display);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .modal-actions .btn-cancel {
+    background: transparent;
+    color: var(--text-secondary);
+  }
+
+  .modal-actions .btn-cancel:hover { border-color: var(--text-secondary); }
+
+  .modal-actions .btn-confirm {
+    background: var(--expense);
+    color: var(--text-primary);
+    border-color: var(--expense);
+  }
+
+  .modal-actions .btn-confirm:hover { opacity: 0.85; }
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN PAGE ===== -->
+<div class="login-wrapper" id="loginPage">
+  <div class="login-card" id="loginCard">
+    <div class="login-logo">
+      <div class="icon">骏</div>
+      <h1>小骏同学</h1>
+      <p>XiaoJun's Ledger</p>
+    </div>
+
+    <div id="loginFormView">
+      <div class="form-group">
+        <label>用户名</label>
+        <input type="text" id="loginUser" placeholder="请输入用户名" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label>密码</label>
+        <input type="password" id="loginPass" placeholder="请输入密码">
+      </div>
+      <button class="btn-primary" onclick="handleLogin()">登 录</button>
+      <div class="login-error" id="loginError"></div>
+      <div class="login-footer">
+        <a onclick="showRegister()">还没有账号？立即注册</a>
+      </div>
+    </div>
+
+    <div id="registerFormView" style="display:none">
+      <div class="form-group">
+        <label>用户名</label>
+        <input type="text" id="regUser" placeholder="请设置用户名" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label>密码</label>
+        <input type="password" id="regPass" placeholder="请设置密码">
+      </div>
+      <div class="form-group">
+        <label>确认密码</label>
+        <input type="password" id="regPass2" placeholder="请再次输入密码">
+      </div>
+      <button class="btn-primary" onclick="handleRegister()">注 册</button>
+      <div class="login-error" id="regError"></div>
+      <div class="login-footer">
+        <a onclick="showLogin()">已有账号？返回登录</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div class="app-wrapper" id="appPage">
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="sidebar-brand">
+      <div class="icon-sm">骏</div>
+      <h2>小骏同学</h2>
+    </div>
+    <ul class="nav-list">
+      <li class="nav-item active" data-page="dashboard" onclick="switchPage('dashboard')">
+        <span class="nav-icon">◉</span> 总览
+      </li>
+      <li class="nav-item" data-page="records" onclick="switchPage('records')">
+        <span class="nav-icon">☰</span> 记账
+      </li>
+      <li class="nav-item" data-page="categories" onclick="switchPage('categories')">
+        <span class="nav-icon">⊕</span> 分类
+      </li>
+      <li class="nav-item" data-page="stats" onclick="switchPage('stats')">
+        <span class="nav-icon">◈</span> 统计
+      </li>
+    </ul>
+    <div class="sidebar-user">
+      <div class="user-avatar" id="userAvatar">U</div>
+      <div class="user-info">
+        <div class="name" id="userName">用户</div>
+        <div class="role">个人记账</div>
+      </div>
+      <button class="btn-logout" onclick="handleLogout()" title="退出登录">⏻</button>
+    </div>
+  </nav>
+
+  <!-- Main Content Area -->
+  <div class="main-content">
+
+    <!-- Dashboard Page -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <h1>总览</h1>
+        <p id="dashboardDate"></p>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card balance">
+          <div class="label">本月结余</div>
+          <div class="value" id="statBalance">¥0.00</div>
+        </div>
+        <div class="stat-card income-card">
+          <div class="label">本月收入</div>
+          <div class="value" id="statIncome">¥0.00</div>
+        </div>
+        <div class="stat-card expense-card">
+          <div class="label">本月支出</div>
+          <div class="value" id="statExpense">¥0.00</div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-header">
+          <h2>最近交易</h2>
+        </div>
+        <div id="recentRecords"></div>
+      </div>
+    </div>
+
+    <!-- Records Page -->
+    <div class="page" id="page-records">
+      <div class="page-header">
+        <h1>记账</h1>
+        <p>记录每一笔收支，掌控生活</p>
+      </div>
+      <div class="section">
+        <div class="section-header">
+          <h2>添加记录</h2>
+        </div>
+        <div class="add-form" id="addForm">
+          <div class="form-field">
+            <label>类型</label>
+            <select id="recType">
+              <option value="expense">支出</option>
+              <option value="income">收入</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>分类</label>
+            <select id="recCategory"></select>
+          </div>
+          <div class="form-field">
+            <label>金额</label>
+            <input type="number" id="recAmount" placeholder="0.00" step="0.01" min="0.01">
+          </div>
+          <div class="form-field">
+            <label>备注</label>
+            <input type="text" id="recNote" placeholder="选填">
+          </div>
+          <button class="btn-add" onclick="addRecord()">记一笔</button>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-header">
+          <h2>账目明细</h2>
+          <div class="type-tags" id="filterTags">
+            <span class="type-tag active" data-filter="all" onclick="filterRecords('all')">全部</span>
+            <span class="type-tag" data-filter="income" onclick="filterRecords('income')">收入</span>
+            <span class="type-tag" data-filter="expense" onclick="filterRecords('expense')">支出</span>
+          </div>
+        </div>
+        <div id="recordsList"></div>
+      </div>
+    </div>
+
+    <!-- Categories Page -->
+    <div class="page" id="page-categories">
+      <div class="page-header">
+        <h1>分类管理</h1>
+        <p>自定义你的收支分类</p>
+      </div>
+      <div class="section">
+        <div class="cat-manage-grid">
+          <div class="cat-manage-col">
+            <h3><span class="dot dot-green"></span> 收入分类</h3>
+            <div class="cat-list" id="incomeCatList"></div>
+            <div class="add-cat-row">
+              <input type="text" id="newIncomeCat" placeholder="新增收入分类">
+              <button class="btn-sm" onclick="addCategory('income')">添加</button>
+            </div>
+          </div>
+          <div class="cat-manage-col">
+            <h3><span class="dot dot-red"></span> 支出分类</h3>
+            <div class="cat-list" id="expenseCatList"></div>
+            <div class="add-cat-row">
+              <input type="text" id="newExpenseCat" placeholder="新增支出分类">
+              <button class="btn-sm" onclick="addCategory('expense')">添加</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats Page -->
+    <div class="page" id="page-stats">
+      <div class="page-header">
+        <h1>统计分析</h1>
+        <p>本月收支概况</p>
+      </div>
+      <div class="summary-grid">
+        <div class="summary-card">
+          <div class="s-label">总笔数</div>
+          <div class="s-value" id="statTotal">0</div>
+        </div>
+        <div class="summary-card">
+          <div class="s-label">日均支出</div>
+          <div class="s-value" id="statDaily">¥0.00</div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-header"><h2>分类统计</h2></div>
+        <div class="chart-area" id="categoryChart"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Confirm Modal -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-box">
+    <p id="confirmMsg">确定要执行此操作吗？</p>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">取消</button>
+      <button class="btn-confirm" id="confirmBtn" onclick="confirmAction()">确定</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== DATA LAYER =====
+const DB_KEY = 'xj_data';
+
+function getDB() {
+  const raw = localStorage.getItem(DB_KEY);
+  if (!raw) return null;
+  try { return JSON.parse(raw); } catch { return null; }
+}
+
+function saveDB(data) {
+  localStorage.setItem(DB_KEY, JSON.stringify(data));
+}
+
+function initData(username) {
+  return {
+    users: {},
+    currentUser: username,
+    records: [],
+    categories: {
+      income: ['工资', '兼职', '投资收益', '红包', '退款', '其他收入'],
+      expense: ['餐饮', '交通', '购物', '住房', '娱乐', '医疗', '教育', '通讯', '日用', '其他支出']
+    }
+  };
+}
+
+function getUserKey() {
+  const db = getDB();
+  return db ? db.currentUser : 'default';
+}
+
+function getRecords() {
+  const db = getDB();
+  return db ? (db.records || []) : [];
+}
+
+function saveRecords(records) {
+  const db = getDB();
+  if (db) {
+    db.records = records;
+    saveDB(db);
+  }
+}
+
+function getCategories() {
+  const db = getDB();
+  return db ? (db.categories || { income: [], expense: [] }) : { income: [], expense: [] };
+}
+
+function saveCategories(cats) {
+  const db = getDB();
+  if (db) {
+    db.categories = cats;
+    saveDB(db);
+  }
+}
+
+// ===== AUTH =====
+function getUsers() {
+  const raw = localStorage.getItem('xj_users');
+  return raw ? JSON.parse(raw) : {};
+}
+
+function saveUsers(users) {
+  localStorage.setItem('xj_users', JSON.stringify(users));
+}
+
+function showRegister() {
+  document.getElementById('loginFormView').style.display = 'none';
+  document.getElementById('registerFormView').style.display = 'block';
+  document.getElementById('loginCard').style.animation = 'none';
+  document.getElementById('loginCard').offsetHeight;
+  document.getElementById('loginCard').style.animation = 'fadeUp 0.4s ease forwards';
+}
+
+function showLogin() {
+  document.getElementById('loginFormView').style.display = 'block';
+  document.getElementById('registerFormView').style.display = 'none';
+  document.getElementById('loginCard').style.animation = 'none';
+  document.getElementById('loginCard').offsetHeight;
+  document.getElementById('loginCard').style.animation = 'fadeUp 0.4s ease forwards';
+}
+
+function handleLogin() {
+  const user = document.getElementById('loginUser').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  const err = document.getElementById('loginError');
+
+  if (!user || !pass) { err.textContent = '请填写用户名和密码'; return; }
+
+  const users = getUsers();
+  if (!users[user]) { err.textContent = '用户不存在'; return; }
+  if (users[user] !== pass) { err.textContent = '密码错误'; return; }
+
+  err.textContent = '';
+  enterApp(user);
+}
+
+function handleRegister() {
+  const user = document.getElementById('regUser').value.trim();
+  const pass = document.getElementById('regPass').value;
+  const pass2 = document.getElementById('regPass2').value;
+  const err = document.getElementById('regError');
+
+  if (!user || !pass) { err.textContent = '请填写完整信息'; return; }
+  if (user.length < 2) { err.textContent = '用户名至少2个字符'; return; }
+  if (pass.length < 4) { err.textContent = '密码至少4个字符'; return; }
+  if (pass !== pass2) { err.textContent = '两次密码不一致'; return; }
+
+  const users = getUsers();
+  if (users[user]) { err.textContent = '用户名已存在'; return; }
+
+  users[user] = pass;
+  saveUsers(users);
+
+  // Init user data
+  const db = initData(user);
+  const existingDB = getDB();
+  if (existingDB && existingDB.categories) {
+    db.categories = existingDB.categories;
+  }
+  saveDB(db);
+
+  err.textContent = '';
+  showToast('注册成功！');
+  enterApp(user);
+}
+
+function enterApp(username) {
+  const db = getDB();
+  if (!db || db.currentUser !== username) {
+    const storageKey = 'xj_' + username;
+    const userData = localStorage.getItem(storageKey);
+    if (userData) {
+      const parsed = JSON.parse(userData);
+      parsed.currentUser = username;
+      saveDB(parsed);
+    } else {
+      const newDB = initData(username);
+      saveDB(newDB);
+      localStorage.setItem(storageKey, JSON.stringify(newDB));
+    }
+  } else {
+    const storageKey = 'xj_' + username;
+    if (!localStorage.getItem(storageKey)) {
+      localStorage.setItem(storageKey, JSON.stringify(db));
+    }
+  }
+
+  document.getElementById('loginPage').style.display = 'none';
+  document.getElementById('appPage').style.display = 'block';
+  document.getElementById('userName').textContent = username;
+  document.getElementById('userAvatar').textContent = username.charAt(0).toUpperCase();
+
+  loadAll();
+}
+
+function handleLogout() {
+  showConfirmModal('确定要退出登录吗？', () => {
+    const db = getDB();
+    if (db && db.currentUser) {
+      localStorage.setItem('xj_' + db.currentUser, JSON.stringify(db));
+    }
+    document.getElementById('appPage').style.display = 'none';
+    document.getElementById('loginPage').style.display = 'flex';
+    document.getElementById('loginUser').value = '';
+    document.getElementById('loginPass').value = '';
+    document.getElementById('loginError').textContent = '';
+    showLogin();
+  });
+}
+
+// Check auto-login
+(function checkSession() {
+  const db = getDB();
+  if (db && db.currentUser) {
+    const users = getUsers();
+    if (users[db.currentUser]) {
+      enterApp(db.currentUser);
+    }
+  }
+})();
+
+// ===== NAVIGATION =====
+function switchPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelector('.nav-item[data-page="' + page + '"]').classList.add('active');
+
+  if (page === 'dashboard') renderDashboard();
+  if (page === 'records') renderRecordsList();
+  if (page === 'categories') renderCategories();
+  if (page === 'stats') renderStats();
+}
+
+// ===== DASHBOARD =====
+function renderDashboard() {
+  const now = new Date();
+  const ym = now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日';
+  const weekdays = ['日','一','二','三','四','五','六'];
+  document.getElementById('dashboardDate').textContent = ym + ' 星期' + weekdays[now.getDay()];
+
+  const records = getRecords();
+  const month = now.getMonth();
+  const year = now.getFullYear();
+
+  const monthRecords = records.filter(r => {
+    const d = new Date(r.date);
+    return d.getMonth() === month && d.getFullYear() === year;
+  });
+
+  let totalIncome = 0, totalExpense = 0;
+  monthRecords.forEach(r => {
+    if (r.type === 'income') totalIncome += r.amount;
+    else totalExpense += r.amount;
+  });
+
+  document.getElementById('statBalance').textContent = '¥' + (totalIncome - totalExpense).toFixed(2);
+  document.getElementById('statIncome').textContent = '¥' + totalIncome.toFixed(2);
+  document.getElementById('statExpense').textContent = '¥' + totalExpense.toFixed(2);
+
+  // Recent records
+  const recent = [...records].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 8);
+  const container = document.getElementById('recentRecords');
+
+  if (recent.length === 0) {
+    container.innerHTML = '<div class="empty-state"><div class="empty-icon">📝</div><p>暂无记录，去记一笔吧</p></div>';
+    return;
+  }
+
+  let html = `<table class="records-table">
+    <thead><tr><th>日期</th><th>分类</th><th>备注</th><th style="text-align:right">金额</th></tr></thead><tbody>`;
+  recent.forEach(r => {
+    const cls = r.type === 'income' ? 'amount-income' : 'amount-expense';
+    const sign = r.type === 'income' ? '+' : '-';
+    const catCls = r.type === 'income' ? 'type-income' : 'type-expense';
+    html += `<tr>
+      <td class="col-date">${r.date}</td>
+      <td class="col-category"><span class="cat-badge ${catCls}">${r.category}</span></td>
+      <td class="col-desc">${r.note || '-'}</td>
+      <td class="col-amount ${cls}">${sign}¥${r.amount.toFixed(2)}</td>
+    </tr>`;
+  });
+  html += '</tbody></table>';
+  container.innerHTML = html;
+}
+
+// ===== RECORDS =====
+let currentFilter = 'all';
+
+function updateCategorySelect() {
+  const type = document.getElementById('recType').value;
+  const cats = getCategories();
+  const list = cats[type] || [];
+  const sel = document.getElementById('recCategory');
+  sel.innerHTML = list.map(c => `<option value="${c}">${c}</option>`).join('');
+}
+
+document.getElementById('recType').addEventListener('change', updateCategorySelect);
+
+function addRecord() {
+  const type = document.getElementById('recType').value;
+  const category = document.getElementById('recCategory').value;
+  const amountVal = document.getElementById('recAmount').value;
+  const note = document.getElementById('recNote').value.trim();
+
+  if (!category) { showToast('请先添加分类'); return; }
+  if (!amountVal || parseFloat(amountVal) <= 0) { showToast('请输入有效金额'); return; }
+
+  const record = {
+    id: Date.now().toString(36) + Math.random().toString(36).substr(2, 5),
+    type,
+    category,
+    amount: parseFloat(parseFloat(amountVal).toFixed(2)),
+    note,
+    date: new Date().toISOString().slice(0, 10)
+  };
+
+  const records = getRecords();
+  records.push(record);
+  saveRecords(records);
+
+  persistUserData();
+
+  document.getElementById('recAmount').value = '';
+  document.getElementById('recNote').value = '';
+
+  showToast('记录成功：' + (type === 'income' ? '+' : '-') + '¥' + record.amount.toFixed(2));
+  renderRecordsList();
+  renderDashboard();
+}
+
+function renderRecordsList() {
+  updateCategorySelect();
+  const records = getRecords();
+  let filtered = [...records].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+  if (currentFilter !== 'all') {
+    filtered = filtered.filter(r => r.type === currentFilter);
+  }
+
+  const container = document.getElementById('recordsList');
+
+  if (filtered.length === 0) {
+    container.innerHTML = '<div class="empty-state"><div class="empty-icon">📋</div><p>暂无记录</p></div>';
+    return;
+  }
+
+  let html = `<table class="records-table">
+    <thead><tr><th>日期</th><th>分类</th><th>备注</th><th style="text-align:right">金额</th><th></th></tr></thead><tbody>`;
+  filtered.forEach(r => {
+    const cls = r.type === 'income' ? 'amount-income' : 'amount-expense';
+    const sign = r.type === 'income' ? '+' : '-';
+    const catCls = r.type === 'income' ? 'type-income' : 'type-expense';
+    html += `<tr>
+      <td class="col-date">${r.date}</td>
+      <td class="col-category"><span class="cat-badge ${catCls}">${r.category}</span></td>
+      <td class="col-desc">${r.note || '-'}</td>
+      <td class="col-amount ${cls}">${sign}¥${r.amount.toFixed(2)}</td>
+      <td class="col-action"><button class="btn-delete" onclick="deleteRecord('${r.id}')" title="删除">✕</button></td>
+    </tr>`;
+  });
+  html += '</tbody></table>';
+  container.innerHTML = html;
+}
+
+function filterRecords(f) {
+  currentFilter = f;
+  document.querySelectorAll('#filterTags .type-tag').forEach(t => t.classList.remove('active'));
+  document.querySelector(`#filterTags .type-tag[data-filter="${f}"]`).classList.add('active');
+  renderRecordsList();
+}
+
+function deleteRecord(id) {
+  showConfirmModal('确定删除这条记录吗？', () => {
+    let records = getRecords();
+    records = records.filter(r => r.id !== id);
+    saveRecords(records);
+    persistUserData();
+    showToast('已删除');
+    renderRecordsList();
+    renderDashboard();
+  });
+}
+
+// ===== CATEGORIES =====
+function renderCategories() {
+  const cats = getCategories();
+  renderCatList('income', cats.income);
+  renderCatList('expense', cats.expense);
+}
+
+function renderCatList(type, list) {
+  const container = document.getElementById(type === 'income' ? 'incomeCatList' : 'expenseCatList');
+  const records = getRecords();
+
+  if (list.length === 0) {
+    container.innerHTML = '<div style="color:var(--text-muted);font-size:13px;font-family:var(--font-mono);padding:12px 0;">暂无分类</div>';
+    return;
+  }
+
+  container.innerHTML = list.map(c => {
+    const count = records.filter(r => r.category === c && r.type === type).length;
+    return `<div class="cat-item">
+      <div>
+        <div class="cat-name">${c}</div>
+        <div class="cat-count">${count} 笔记录</div>
+      </div>
+      <button class="btn-remove-cat" onclick="removeCategory('${type}','${c}')" title="删除">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function addCategory(type) {
+  const inputId = type === 'income' ? 'newIncomeCat' : 'newExpenseCat';
+  const name = document.getElementById(inputId).value.trim();
+  if (!name) { showToast('请输入分类名称'); return; }
+
+  const cats = getCategories();
+  if (cats[type].includes(name)) { showToast('分类已存在'); return; }
+
+  cats[type].push(name);
+  saveCategories(cats);
+  persistUserData();
+
+  document.getElementById(inputId).value = '';
+  showToast('已添加分类：' + name);
+  renderCategories();
+}
+
+function removeCategory(type, name) {
+  showConfirmModal(`确定删除分类"${name}"吗？相关记录不会被删除。`, () => {
+    const cats = getCategories();
+    cats[type] = cats[type].filter(c => c !== name);
+    saveCategories(cats);
+    persistUserData();
+    showToast('已删除分类');
+    renderCategories();
+  });
+}
+
+// ===== STATS =====
+function renderStats() {
+  const records = getRecords();
+  const now = new Date();
+  const month = now.getMonth();
+  const year = now.getFullYear();
+
+  const monthRecords = records.filter(r => {
+    const d = new Date(r.date);
+    return d.getMonth() === month && d.getFullYear() === year;
+  });
+
+  document.getElementById('statTotal').textContent = monthRecords.length;
+
+  let totalExpense = 0;
+  monthRecords.forEach(r => { if (r.type === 'expense') totalExpense += r.amount; });
+  const today = now.getDate();
+  const dailyAvg = today > 0 ? (totalExpense / today).toFixed(2) : '0.00';
+  document.getElementById('statDaily').textContent = '¥' + dailyAvg;
+
+  // Category breakdown
+  const catTotals = {};
+  monthRecords.forEach(r => {
+    if (!catTotals[r.category]) catTotals[r.category] = { income: 0, expense: 0 };
+    catTotals[r.category][r.type] += r.amount;
+  });
+
+  const entries = Object.entries(catTotals)
+    .map(([name, v]) => ({ name, income: v.income, expense: v.expense, total: v.income + v.expense }))
+    .sort((a, b) => b.total - a.total);
+
+  const maxVal = entries.length > 0 ? Math.max(...entries.map(e => e.total)) : 1;
+  const container = document.getElementById('categoryChart');
+
+  if (entries.length === 0) {
+    container.innerHTML = '<div class="empty-state"><div class="empty-icon">📊</div><p>本月暂无记录</p></div>';
+    return;
+  }
+
+  let html = '<div class="chart-bar-group">';
+  entries.forEach(e => {
+    if (e.income > 0) {
+      const w = Math.max((e.income / maxVal) * 100, 4);
+      html += `<div class="chart-bar-row">
+        <div class="chart-bar-label">${e.name}</div>
+        <div class="chart-bar-track">
+          <div class="chart-bar-fill income-fill" style="width:${w}%">
+            <span class="chart-bar-amount">+¥${e.income.toFixed(2)}</span>
+          </div>
+        </div>
+      </div>`;
+    }
+    if (e.expense > 0) {
+      const w = Math.max((e.expense / maxVal) * 100, 4);
+      html += `<div class="chart-bar-row">
+        <div class="chart-bar-label">${e.name}</div>
+        <div class="chart-bar-track">
+          <div class="chart-bar-fill expense-fill" style="width:${w}%">
+            <span class="chart-bar-amount">-¥${e.expense.toFixed(2)}</span>
+          </div>
+        </div>
+      </div>`;
+    }
+  });
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+// ===== UTILITIES =====
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+let _confirmCb = null;
+function showConfirmModal(msg, cb) {
+  document.getElementById('confirmMsg').textContent = msg;
+  document.getElementById('confirmModal').classList.add('show');
+  _confirmCb = cb;
+}
+
+function confirmAction() {
+  closeModal();
+  if (_confirmCb) _confirmCb();
+  _confirmCb = null;
+}
+
+function closeModal() {
+  document.getElementById('confirmModal').classList.remove('show');
+}
+
+function persistUserData() {
+  const db = getDB();
+  if (db && db.currentUser) {
+    localStorage.setItem('xj_' + db.currentUser, JSON.stringify(db));
+  }
+}
+
+function loadAll() {
+  renderDashboard();
+  updateCategorySelect();
+  renderRecordsList();
+  renderCategories();
+  renderStats();
+}
+
+// Enter key support
+document.getElementById('loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') handleLogin(); });
+document.getElementById('loginUser').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('loginPass').focus(); });
+document.getElementById('regPass2').addEventListener('keydown', e => { if (e.key === 'Enter') handleRegister(); });
+document.getElementById('recAmount').addEventListener('keydown', e => { if (e.key === 'Enter') addRecord(); });
+document.getElementById('newIncomeCat').addEventListener('keydown', e => { if (e.key === 'Enter') addCategory('income'); });
+document.getElementById('newExpenseCat').addEventListener('keydown', e => { if (e.key === 'Enter') addCategory('expense'); });
+</script>
+</body>
+</html>

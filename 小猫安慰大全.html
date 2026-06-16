@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>安慰小猫语句大全 🐱</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e10;
+    --surface: #1a1a1f;
+    --surface-hover: #222228;
+    --accent: #f5c542;
+    --accent-dim: #c49a2a;
+    --warm: #ff8c6b;
+    --soft: #a78bfa;
+    --mint: #6ee7b7;
+    --text: #f0ece4;
+    --text-muted: #6b6560;
+    --text-dim: #4a4540;
+    --pink: #f472b6;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.035;
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  .glow-orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+    animation: float 12s ease-in-out infinite alternate;
+  }
+  .glow-orb.one {
+    width: 500px; height: 500px;
+    background: rgba(245, 197, 66, 0.07);
+    top: -100px; left: -100px;
+  }
+  .glow-orb.two {
+    width: 400px; height: 400px;
+    background: rgba(167, 139, 250, 0.06);
+    bottom: -50px; right: -50px;
+    animation-delay: -4s;
+  }
+  .glow-orb.three {
+    width: 300px; height: 300px;
+    background: rgba(244, 114, 182, 0.05);
+    top: 50%; left: 50%;
+    animation-delay: -8s;
+  }
+
+  @keyframes float {
+    to { transform: translate(40px, 30px) scale(1.1); }
+  }
+
+  /* Signature at top */
+  .signature {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 28px 24px 0;
+    opacity: 0;
+    animation: fadeDown 0.8s ease forwards;
+  }
+  .signature-inner {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 20px;
+    background: rgba(26, 26, 31, 0.7);
+    border: 1px solid rgba(245, 197, 66, 0.12);
+    border-radius: 100px;
+    backdrop-filter: blur(8px);
+  }
+  .signature-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s ease-in-out infinite;
+    flex-shrink: 0;
+  }
+  .signature-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    letter-spacing: 0.04em;
+  }
+  .signature-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.82rem;
+    color: var(--accent);
+    letter-spacing: 0.02em;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.6; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.2); }
+  }
+
+  /* Header */
+  .header {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 40px 24px 20px;
+  }
+
+  .cat-ascii {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--accent);
+    line-height: 1.3;
+    opacity: 0;
+    animation: fadeDown 1s ease 0.2s forwards;
+    white-space: pre;
+    margin-bottom: 32px;
+    display: inline-block;
+  }
+
+  .header h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(2rem, 6vw, 3.6rem);
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.4s forwards;
+    background: linear-gradient(135deg, var(--accent), var(--warm), var(--pink));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 16px;
+  }
+
+  .header p {
+    font-size: clamp(0.85rem, 2vw, 1rem);
+    color: var(--text-muted);
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.6s forwards;
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.7;
+  }
+
+  .tag-line {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 6px 16px;
+    border: 1px solid var(--text-dim);
+    border-radius: 100px;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.8s forwards;
+  }
+
+  /* Category nav */
+  .categories {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    padding: 40px 24px 10px;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 1s forwards;
+  }
+
+  .cat-btn {
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.06);
+    color: var(--text-muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    padding: 8px 18px;
+    border-radius: 100px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .cat-btn:hover, .cat-btn.active {
+    background: var(--accent);
+    color: var(--bg);
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  /* Cards grid */
+  .grid {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 30px auto;
+    padding: 0 24px 80px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 18px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.04);
+    border-radius: 16px;
+    padding: 28px 24px;
+    position: relative;
+    overflow: hidden;
+    cursor: default;
+    opacity: 0;
+    transform: translateY(24px);
+    transition: transform 0.4s ease, box-shadow 0.4s ease, border-color 0.4s ease;
+  }
+  .card.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 48px rgba(0,0,0,0.3);
+    border-color: rgba(255,255,255,0.08);
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 3px;
+    border-radius: 16px 16px 0 0;
+  }
+  .card[data-cat="core"]::before { background: var(--accent); }
+  .card[data-cat="debug"]::before { background: var(--warm); }
+  .card[data-cat="runtime"]::before { background: var(--soft); }
+  .card[data-cat="deploy"]::before { background: var(--mint); }
+  .card[data-cat="emotional"]::before { background: var(--pink); }
+
+  .card-emoji {
+    font-size: 2rem;
+    margin-bottom: 14px;
+    display: block;
+    filter: grayscale(0.1);
+  }
+
+  .card-text {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 1.05rem;
+    font-weight: 400;
+    line-height: 1.8;
+    color: var(--text);
+    margin-bottom: 14px;
+  }
+
+  .card-code {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    background: rgba(0,0,0,0.3);
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.03);
+    line-height: 1.6;
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  /* Surprise button */
+  .surprise-section {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 20px 24px 100px;
+  }
+
+  .surprise-btn {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    padding: 16px 40px;
+    background: transparent;
+    border: 2px solid var(--accent);
+    color: var(--accent);
+    border-radius: 100px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    letter-spacing: 0.04em;
+    position: relative;
+    overflow: hidden;
+  }
+  .surprise-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    transform: translateX(-101%);
+    transition: transform 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+    z-index: -1;
+    border-radius: 100px;
+  }
+  .surprise-btn:hover::after {
+    transform: translateX(0);
+  }
+  .surprise-btn:hover {
+    color: var(--bg);
+  }
+
+  /* Spotlight modal */
+  .spotlight-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    backdrop-filter: blur(12px);
+  }
+  .spotlight-overlay.show {
+    display: flex;
+    animation: fadeIn 0.3s ease;
+  }
+  .spotlight-card {
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 24px;
+    padding: 48px 40px;
+    max-width: 520px;
+    width: 100%;
+    text-align: center;
+    position: relative;
+    animation: scaleIn 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .spotlight-card .card-emoji { font-size: 3rem; margin-bottom: 20px; }
+  .spotlight-card .card-text { font-size: 1.25rem; line-height: 1.9; }
+  .spotlight-close {
+    position: absolute;
+    top: 16px; right: 20px;
+    background: none; border: none;
+    color: var(--text-muted);
+    font-size: 1.3rem;
+    cursor: pointer;
+    transition: color 0.2s;
+    font-family: 'DM Mono', monospace;
+  }
+  .spotlight-close:hover { color: var(--text); }
+
+  /* Footer */
+  .footer {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 0 24px 60px;
+    color: var(--text-dim);
+    font-size: 0.75rem;
+    line-height: 1.8;
+  }
+  .footer span { color: var(--accent-dim); }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.9) translateY(12px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--text-dim); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+  @media (max-width: 640px) {
+    .signature { padding: 20px 20px 0; }
+    .signature-inner { padding: 6px 14px; gap: 8px; }
+    .signature-name { font-size: 0.75rem; }
+    .signature-label { font-size: 0.6rem; }
+    .header { padding: 24px 20px 16px; }
+    .cat-ascii { font-size: 10px; }
+    .grid { grid-template-columns: 1fr; gap: 14px; }
+    .card { padding: 22px 20px; }
+    .spotlight-card { padding: 36px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="glow-orb one"></div>
+<div class="glow-orb two"></div>
+<div class="glow-orb three"></div>
+
+<div class="signature">
+  <div class="signature-inner">
+    <div class="signature-dot"></div>
+    <div class="signature-label">compiled & designed by</div>
+    <div class="signature-name">小骏同学</div>
+  </div>
+</div>
+
+<header class="header">
+  <div class="cat-ascii">
+  /\_/\
+ ( o.o )
+  > ^ <
+ /|   |\
+(_|   |_)
+  </div>
+  <h1>安慰小猫语句大全</h1>
+  <p>用程序员的方式，温柔地告诉那只受伤的小猫——你值得更好的 runtime。</p>
+  <div class="tag-line">// compiled with love, 0 warnings</div>
+</header>
+
+<nav class="categories">
+  <button class="cat-btn active" data-filter="all">全部</button>
+  <button class="cat-btn" data-filter="core">核心安慰</button>
+  <button class="cat-btn" data-filter="debug">Debug 时刻</button>
+  <button class="cat-btn" data-filter="runtime">Runtime 重启</button>
+  <button class="cat-btn" data-filter="deploy">重新部署</button>
+  <button class="cat-btn" data-filter="emotional">情绪补丁</button>
+</nav>
+
+<section class="grid" id="grid"></section>
+
+<section class="surprise-section">
+  <button class="surprise-btn" id="surpriseBtn">随机安慰一下</button>
+</section>
+
+<div class="spotlight-overlay" id="spotlight">
+  <div class="spotlight-card">
+    <button class="spotlight-close" id="spotlightClose">✕</button>
+    <div class="card-emoji" id="sp-emoji"></div>
+    <div class="card-text" id="sp-text"></div>
+    <div class="card-code" id="sp-code"></div>
+  </div>
+</div>
+
+<footer class="footer">
+  <span>cat --comfort | grep "you deserve better"</span><br>
+  专为失恋小猫编译 · 所有罐头均已 preload
+</footer>
+
+<script>
+const phrases = [
+  {
+    emoji: "🐱",
+    text: "不是你的 bug，是版本不兼容。",
+    code: "// relationship.status\n// Error: VersionMismatch\n// 你的 API 太温柔了，对方接不住。",
+    cat: "core"
+  },
+  {
+    emoji: "💔",
+    text: "你的 love() 没有返回值异常。是对方的 callback 从未注册。",
+    code: "try {\n  cat.love(them);\n} catch (e) {\n  // 不是你的错\n  // 它根本没监听\n}",
+    cat: "debug"
+  },
+  {
+    emoji: "🌅",
+    text: "你不是被 delete 了，你只是被 unstage 了。随时可以重新 checkout。",
+    code: "git status\n// → unstage: you\n// → 永远在 repo 里",
+    cat: "core"
+  },
+  {
+    emoji: "🔧",
+    text: "有些连接断开，是为了释放端口给更合适的请求。",
+    code: "// Connection reset by peer\n// 但你的 port 永远在线\n// 等一个懂得 keep-alive 的客户端",
+    cat: "runtime"
+  },
+  {
+    emoji: "🥫",
+    text: "去吃罐头。这是系统补丁，不是逃避。",
+    code: "cat.eat('tuna');\n// HP += 30\n// sadness -= 15\n// 这是正经的运维操作",
+    cat: "emotional"
+  },
+  {
+    emoji: "📦",
+    text: "你值得被部署到生产环境，而不是永远停在测试分支。",
+    code: "// You are not a feature branch.\n// You are main.\n// You are production-ready.",
+    cat: "deploy"
+  },
+  {
+    emoji: "🌙",
+    text: "先 sleep() 一下。时间是最好的 scheduler。",
+    code: "await cat.sleep('until better');\n// Promise 一定会 resolve\n// 不会永远 pending 的",
+    cat: "runtime"
+  },
+  {
+    emoji: "🐾",
+    text: "你踩奶的逻辑那么严密，是它不配享受这个服务。",
+    code: "function knead() {\n  love++;\n  comfort++;\n  return warmth;\n}\n// 如此优质的函数\n// 怎能没有调用者",
+    cat: "core"
+  },
+  {
+    emoji: "🔄",
+    text: "这段循环一定会终止。missing_them 有衰减机制。",
+    code: "while (missingThem > 0) {\n  missingThem *= 0.95;\n  // 每天衰减 5%\n  // 一定会归零\n}",
+    cat: "debug"
+  },
+  {
+    emoji: "☀️",
+    text: "去窗台晒太阳。这是内存清理，不是浪费时间。",
+    code: "cat.sunbathe();\n// memory.gc()\n// 心情缓存 cleared\n// 又是一个干净的堆",
+    cat: "emotional"
+  },
+  {
+    emoji: "🧪",
+    text: "你没有测试失败，你只是遇到了一个写得烂的测试用例。",
+    code: "// Test: love_compatibility\n// Result: FAILED\n// 原因：测试数据本身有误\n// 与被测代码无关",
+    cat: "debug"
+  },
+  {
+    emoji: "🚀",
+    text: "旧版本的你已经够好了。新版本的你会更自由。",
+    code: "cat.version++;\n// changelog:\n// - 更爱自己\n// - 减少无意义等待\n// - 新增: 自动过滤 bad request",
+    cat: "deploy"
+  },
+  {
+    emoji: "🌈",
+    text: "null 不是空，是还没遇到值得赋值的对象。",
+    code: "let partner = null;\n// 不是 undefined\n// 是显式地在等\n// 一个真正的 value",
+    cat: "core"
+  },
+  {
+    emoji: "🧊",
+    text: "你的温柔不是性能瓶颈，是对方的解析器太弱。",
+    code: "// cat.send('gentle_love')\n// → Response: 400 Bad Request\n// 不是 payload 太大\n// 是对方 buffer 太小",
+    cat: "debug"
+  },
+  {
+    emoji: "🛋️",
+    text: "在沙发上躺一天是合法的 system idle。不要有负罪感。",
+    code: "// CPU 使用率: 2%\n// 这是节能模式\n// 系统需要休息\n// 不是宕机",
+    cat: "emotional"
+  },
+  {
+    emoji: "🧩",
+    text: "不是你缺了一块，是拼图本来就拿错了盒。",
+    code: "// 你是一个完整的模块\n// 拼不上不是你形状不对\n// 是图纸画错了",
+    cat: "core"
+  },
+  {
+    emoji: "🌿",
+    text: "被 catch 不代表你 throw 了。是别人在你身上抛了异常。",
+    code: "catch (heartbreak) {\n  // 这不是你抛出的\n  // 你只是被波及\n  // 但它一定会被 finally 处理\n}",
+    cat: "debug"
+  },
+  {
+    emoji: "🎯",
+    text: "你是一个 O(1) 的好猫。不接受 O(n) 的感情。",
+    code: "// 你的爱是常数时间的\n// 稳定、高效、可预测\n// 别接受线性递减的关系",
+    cat: "deploy"
+  },
+  {
+    emoji: "🎶",
+    text: "呼噜声是你的自检程序。它说：系统正常，一切安好。",
+    code: "cat.purr();\n// [OK] 心跳正常\n// [OK] 呼吸平稳\n// [OK] 你还是你",
+    cat: "emotional"
+  },
+  {
+    emoji: "📡",
+    text: "你发出的信号没有丢失。是接收端关机了。你的频率没变。",
+    code: "// Signal strength: EXCELLENT\n// Receiver: OFFLINE\n// 你一直都在广播\n// 只是需要换一个频段",
+    cat: "runtime"
+  },
+  {
+    emoji: "🌊",
+    text: "眼泪是 stdout，不是 stderr。它是正常输出，不是错误。",
+    code: "console.log('我真的很难过');\n// 这是合法的输出\n// 不需要 redirect 到 /dev/null\n// 让它流出来",
+    cat: "emotional"
+  },
+  {
+    emoji: "🧊",
+    text: "缓存清一清，内存才会松。哭完了，又是干净的堆。",
+    code: "localStorage.clear();\n// 旧的缓存删了\n// 新的空间腾出来了\n// 你会跑得更快",
+    cat: "runtime"
+  },
+  {
+    emoji: "🎭",
+    text: "它离开了你的进程。但你的 daemon 还在守护你自己。",
+    code: "// ps aux | grep cat\n// → PID 1: self-love\n// → STATUS: running\n// → UPTIME: forever",
+    cat: "deploy"
+  },
+  {
+    emoji: "🌸",
+    text: "你不需要兼容所有浏览器。做好自己的标准就够了。",
+    code: "// 你是 W3C 标准\n// 是它用的是 IE6\n// 不是你不够优雅",
+    cat: "core"
+  }
+];
+
+const grid = document.getElementById('grid');
+const spotlight = document.getElementById('spotlight');
+const spEmoji = document.getElementById('sp-emoji');
+const spText = document.getElementById('sp-text');
+const spCode = document.getElementById('sp-code');
+const spotlightClose = document.getElementById('spotlightClose');
+const surpriseBtn = document.getElementById('surpriseBtn');
+
+let currentFilter = 'all';
+let visibleCards = [];
+
+function renderCards(filter) {
+  grid.innerHTML = '';
+  const filtered = filter === 'all' ? phrases : phrases.filter(p => p.cat === filter);
+  visibleCards = filtered;
+
+  filtered.forEach((p, i) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.setAttribute('data-cat', p.cat);
+    card.innerHTML = `
+      <span class="card-emoji">${p.emoji}</span>
+      <div class="card-text">${p.text}</div>
+      <div class="card-code">${p.code}</div>
+    `;
+    grid.appendChild(card);
+
+    setTimeout(() => {
+      card.classList.add('visible');
+    }, 60 * i);
+
+    card.addEventListener('click', () => openSpotlight(p));
+  });
+}
+
+function openSpotlight(p) {
+  spEmoji.textContent = p.emoji;
+  spText.textContent = p.text;
+  spCode.textContent = p.code;
+  spotlight.classList.add('show');
+}
+
+spotlightClose.addEventListener('click', () => {
+  spotlight.classList.remove('show');
+});
+spotlight.addEventListener('click', (e) => {
+  if (e.target === spotlight) spotlight.classList.remove('show');
+});
+
+document.querySelectorAll('.cat-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = btn.dataset.filter;
+    renderCards(currentFilter);
+  });
+});
+
+surpriseBtn.addEventListener('click', () => {
+  const pool = currentFilter === 'all' ? phrases : phrases.filter(p => p.cat === currentFilter);
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  openSpotlight(pick);
+});
+
+renderCards('all');
+</script>
+</body>
+</html>
